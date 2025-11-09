@@ -1,0 +1,385 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    transition: background-color 0.3s ease;
+    min-height: 100vh;
+    background-color: #ffffff;
+}
+
+/* 控制栏基础样式 */
+.control-panel {
+    position: fixed;
+    background-color: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* 控制栏内容 */
+.control-content {
+    padding: 16px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* 不同位置的控制栏 */
+.control-panel.top {
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90vw;
+}
+
+.control-panel.right {
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    flex-direction: column;
+}
+
+.control-panel.right .control-content {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.control-panel.bottom {
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90vw;
+}
+
+.control-panel.left {
+    top: 50%;
+    left: 20px;
+    transform: translateY(-50%);
+    flex-direction: column;
+}
+
+.control-panel.left .control-content {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* 控制栏隐藏状态 */
+.control-panel.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 控制面板部分 */
+.control-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 控制按钮 */
+.control-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #495057;
+    transition: all 0.2s ease;
+}
+
+.control-btn:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+    transform: translateY(-1px);
+}
+
+.control-btn:active {
+    transform: translateY(0);
+}
+
+/* 图标样式 */
+.icon {
+    font-size: 16px;
+}
+
+/* 颜色选择器 */
+.color-input {
+    width: 40px;
+    height: 36px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 2px;
+    transition: all 0.2s ease;
+}
+
+.color-input:hover {
+    border-color: #adb5bd;
+    transform: scale(1.05);
+}
+
+/* 位置按钮容器 */
+.position-buttons {
+    display: flex;
+    gap: 4px;
+    background-color: #f8f9fa;
+    padding: 4px;
+    border-radius: 8px;
+}
+
+/* 位置按钮 */
+.position-btn {
+    padding: 6px 12px;
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6c757d;
+    transition: all 0.2s ease;
+}
+
+.position-btn:hover {
+    background-color: #e9ecef;
+}
+
+.position-btn.active {
+    background-color: #007bff;
+    color: white;
+}
+
+/* 控制标签 */
+.control-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #495057;
+    white-space: nowrap;
+}
+
+/* 显示控制栏按钮 */
+.show-panel-btn {
+    position: fixed;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    z-index: 999;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.show-panel-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.show-panel-btn.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 暗色模式支持（根据背景色自动调整） */
+body.dark-bg .control-panel {
+    background-color: rgba(30, 30, 30, 0.9);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-bg .control-btn {
+    background-color: rgba(50, 50, 50, 0.8);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #e9ecef;
+}
+
+body.dark-bg .control-btn:hover {
+    background-color: rgba(70, 70, 70, 0.8);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+body.dark-bg .control-label {
+    color: #e9ecef;
+}
+
+body.dark-bg .position-buttons {
+    background-color: rgba(50, 50, 50, 0.8);
+}
+
+body.dark-bg .position-btn {
+    color: #adb5bd;
+}
+
+body.dark-bg .position-btn:hover {
+    background-color: rgba(70, 70, 70, 0.8);
+}
+
+body.dark-bg .show-panel-btn {
+    background-color: rgba(30, 30, 30, 0.9);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .control-content {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    
+    .control-panel.top,
+    .control-panel.bottom {
+        left: 10px;
+        right: 10px;
+        transform: none;
+        max-width: none;
+    }
+    
+    .control-panel.right,
+    .control-panel.left {
+        top: 10px;
+        bottom: 10px;
+        transform: none;
+    }
+    
+    .control-section {
+        justify-content: center;
+    }
+}
+
+/* 辅助功能 */
+.control-btn:focus,
+.position-btn:focus,
+.show-panel-btn:focus,
+.color-input:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
+/* 颜色控制区域 */
+.color-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+}
+
+/* 取色器部分 */
+.color-picker-section {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* 快速色盘容器 */
+.quick-colors-container {
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+/* 快速色盘网格 */
+.quick-colors-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 6px;
+    justify-content: center;
+}
+
+/* 颜色块 */
+.color-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.color-swatch:hover {
+    transform: scale(1.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+}
+
+.color-swatch:active {
+    transform: scale(0.95);
+}
+
+/* 深色模式下的颜色块样式 */
+body.dark-bg .quick-colors-container {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-bg .color-swatch {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-bg .color-swatch:hover {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .quick-colors-grid {
+        grid-template-columns: repeat(8, 1fr);
+        gap: 4px;
+    }
+    
+    .color-swatch {
+        width: 18px;
+        height: 18px;
+    }
+    
+    .quick-colors-container {
+        padding: 8px;
+    }
+}
+
+/* 控制栏不同方向的调整 */
+.control-panel.right .quick-colors-grid,
+.control-panel.left .quick-colors-grid {
+    grid-template-columns: repeat(6, 1fr);
+}
+
+/* 确保颜色控制区域在不同方向都能良好显示 */
+.control-panel.right .color-controls,
+.control-panel.left .color-controls {
+    align-items: stretch;
+}
+
+.control-panel.right .color-picker-section,
+.control-panel.left .color-picker-section {
+    justify-content: center;
+}
+
+/* 减少动画对性能的影响 */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

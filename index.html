@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>屏幕手电筒</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="control-panel" class="control-panel right">
+        <div class="control-content">
+            <div class="color-controls">
+                <div class="control-section color-picker-section">
+                    <button id="color-picker-btn" class="control-btn">
+                        <span class="icon">🎨</span> 取色
+                    </button>
+                    <input type="color" id="color-picker" class="color-input" value="#ffffff">
+                </div>
+                <div class="quick-colors-container">
+                    <div class="quick-colors-grid" id="quick-colors-grid">
+                        <!-- 色盘颜色将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <span class="control-label">停靠位置:</span>
+                <div class="position-buttons">
+                    <button data-position="top" class="position-btn">上</button>
+                    <button data-position="right" class="position-btn active">右</button>
+                    <button data-position="bottom" class="position-btn">下</button>
+                    <button data-position="left" class="position-btn">左</button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <button id="toggle-panel" class="control-btn">
+                    <span id="toggle-icon" class="icon">👁️</span> 隐藏控制栏
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <button id="show-panel-btn" class="show-panel-btn hidden">
+        <span class="icon">⚙️</span>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>
