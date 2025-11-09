@@ -8,12 +8,58 @@ document.addEventListener('DOMContentLoaded', () => {
     const showPanelBtn = document.getElementById('show-panel-btn');
     const quickColorsGrid = document.getElementById('quick-colors-grid');
     const positionBtns = document.querySelectorAll('.position-btn');
+    const languageSelect = document.getElementById('language-select');
+    const blinkToggleBtn = document.getElementById('blink-toggle');
+    const blinkFrequencySlider = document.getElementById('blink-frequency');
+    const frequencyValueDisplay = document.getElementById('frequency-value');
+    const dutyCycleSlider = document.getElementById('duty-cycle');
+    const dutyValueDisplay = document.getElementById('duty-value');
     const body = document.body;
     
     // 当前控制栏位置
     let currentPosition = 'right';
     // 控制栏是否隐藏
     let isPanelHidden = false;
+    // 当前语言
+    let currentLanguage = 'zh'; // 默认中文
+    // 闪烁相关状态
+    let isBlinking = false;
+    let blinkInterval = null;
+    let originalBackgroundColor = body.style.backgroundColor || '#ffffff';
+    
+    // 多语言翻译数据
+    const translations = {
+        zh: {
+            title: '屏幕手电筒',
+            colorPicker: '取色',
+            position: '停靠位置:',
+            top: '上',
+            right: '右',
+            bottom: '下',
+            left: '左',
+            language: '语言:',
+            hidePanel: '隐藏控制栏',
+            showPanel: '显示控制栏',
+            blinkToggle: '启用闪烁',
+            blinkFrequency: '频率:',
+            dutyCycle: '占空比:'
+        },
+        en: {
+            title: 'Screen Flashlight',
+            colorPicker: 'Color',
+            position: 'Position:',
+            top: 'Top',
+            right: 'Right',
+            bottom: 'Bottom',
+            left: 'Left',
+            language: 'Language:',
+            hidePanel: 'Hide Panel',
+            showPanel: 'Show Panel',
+            blinkToggle: 'Enable Blink',
+            blinkFrequency: 'Frequency:',
+            dutyCycle: 'Duty Cycle:'
+        }
+    };
     
     // 常用颜色数组 - 减少数量使布局更紧凑
     const quickColors = [
@@ -23,11 +69,322 @@ document.addEventListener('DOMContentLoaded', () => {
         '#ff9800', '#ff5722', '#795548', '#607d8b', '#f06292', '#ce93d8', '#b39ddb', '#9fa8da'
     ];
     
+    // 获取用户浏览器语言
+    function getUserPreferredLanguage() {
+        const browserLang = navigator.language || navigator.userLanguage;
+        // 检查是否为中文环境
+        if (browserLang.toLowerCase().includes('zh')) {
+            return 'zh';
+        }
+        // 默认为英文
+        return 'en';
+    }
+    
+    // 切换语言
+    function changeLanguage(lang) {
+        currentLanguage = lang;
+        
+        // 更新页面标题
+        const titleElement = document.querySelector('[data-i18n="title"]');
+        if (titleElement) {
+            document.title = translations[lang].title;
+            titleElement.textContent = translations[lang].title;
+        }
+        
+        // 更新所有带data-i18n属性的元素
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+            const key = element.getAttribute('data-i18n');
+            if (translations[lang][key]) {
+                element.textContent = translations[lang][key];
+            }
+        });
+        
+        // 更新控制栏按钮文本
+        if (isPanelHidden) {
+            togglePanelBtn.innerHTML = '';
+            toggleIcon.textContent = '👁️‍🗨️';
+            togglePanelBtn.appendChild(toggleIcon);
+            const textSpan = document.createElement('span');
+            textSpan.textContent = ' ' + translations[lang].showPanel;
+            togglePanelBtn.appendChild(textSpan);
+        } else {
+            togglePanelBtn.innerHTML = '';
+            toggleIcon.textContent = '👁️';
+            togglePanelBtn.appendChild(toggleIcon);
+            const textSpan = document.createElement('span');
+            textSpan.textContent = ' ' + translations[lang].hidePanel;
+            togglePanelBtn.appendChild(textSpan);
+        }
+        
+        // 更新语言下拉框选择
+        languageSelect.value = lang;
+        
+        // 更新闪烁按钮文本（如果正在闪烁）
+        if (isBlinking && blinkToggleBtn) {
+            const textSpan = blinkToggleBtn.querySelector('span:not(.icon)');
+            if (textSpan) {
+                textSpan.textContent = ' ' + translations[lang].blinkToggle.replace('启用', '禁用').replace('Enable', 'Disable');
+            }
+        }
+    }
+    
+    // 线性值转换为对数频率值
+    function linearToLog(linearValue) {
+      // 确保linearValue是浮点数
+      const value = parseFloat(linearValue);
+      console.log('线性输入值:', value);
+      
+      // 定义范围参数
+      const minLinear = 0;
+      const maxLinear = 100;
+      const minLog = 0.1; // 0.1 Hz
+      const maxLog = 300; // 300 Hz
+      
+      // 特殊情况处理 - 确保边界值准确
+      if (value <= minLinear) return minLog;
+      if (value >= maxLinear) return maxLog;
+      
+      // 计算线性百分比
+      const linearPerc = (value - minLinear) / (maxLinear - minLinear);
+      
+      // 使用10为底的对数进行转换（更直观）
+      const minLog10 = Math.log10(minLog);
+      const maxLog10 = Math.log10(maxLog);
+      const log10Value = minLog10 + linearPerc * (maxLog10 - minLog10);
+      
+      // 转换回线性值
+      const result = Math.pow(10, log10Value);
+      
+      console.log('对数转换结果:', result);
+      return result;
+  }
+    
+    // 初始化频率滑块到特定频率
+    function initFrequencySlider(targetFreq) {
+        const minVal = 0.1; // 0.1 Hz
+        const maxVal = 300; // 300 Hz
+        const minPerc = Math.log10(minVal); // 使用与linearToLog相同的对数底数
+        const maxPerc = Math.log10(maxVal);
+        const range = maxPerc - minPerc;
+        
+        // 计算目标频率在对数空间中的百分比
+        const targetLog = Math.log10(targetFreq);
+        const percentage = (targetLog - minPerc) / range;
+        
+        // 确保百分比在0-1范围内
+        const clampedPercentage = Math.max(0, Math.min(1, percentage));
+        
+        // 设置滑块值为浮点数，保留一位小数
+        blinkFrequencySlider.value = (clampedPercentage * 100).toFixed(1);
+        console.log('initFrequencySlider - 目标频率:', targetFreq, 'Hz, 滑块值:', blinkFrequencySlider.value);
+    }
+    
+    // 更新滑块显示值
+    function updateSliderDisplay() {
+        // 直接获取滑块的线性值
+        const linearValue = parseFloat(blinkFrequencySlider.value);
+        console.log('updateSliderDisplay - 线性滑块值:', linearValue);
+        
+        // 使用linearToLog函数转换为实际频率
+        const logFrequency = linearToLog(linearValue);
+        console.log('updateSliderDisplay - 对数转换后频率:', logFrequency);
+        
+        const dutyCycle = dutyCycleSlider.value;
+        
+        // 优化频率显示逻辑，确保高频显示准确
+        let freqDisplay;
+        if (logFrequency < 1) {
+            freqDisplay = logFrequency.toFixed(2); // 小于1Hz显示两位小数
+        } else if (logFrequency < 10) {
+            freqDisplay = logFrequency.toFixed(1); // 1-10Hz显示一位小数
+        } else if (logFrequency < 100) {
+            freqDisplay = Math.round(logFrequency); // 10-100Hz取整
+        } else {
+            // 大于等于100Hz时，显示一位小数，确保300Hz准确显示
+            freqDisplay = logFrequency.toFixed(1);
+        }
+        
+        // 直接设置显示元素的文本内容
+        frequencyValueDisplay.textContent = `${freqDisplay} Hz`;
+        dutyValueDisplay.textContent = `${dutyCycle}%`;
+        
+        console.log('updateSliderDisplay - 显示频率值:', freqDisplay, 'Hz, 占空比:', dutyCycle, '%');
+    }
+    
+    // 切换闪烁状态
+    function toggleBlinking() {
+        isBlinking = !isBlinking;
+        
+        if (isBlinking) {
+            startBlinking();
+            blinkToggleBtn.classList.add('active');
+        } else {
+            stopBlinking();
+            blinkToggleBtn.classList.remove('active');
+        }
+    }
+    
+    // 开始闪烁
+    function startBlinking() {
+    stopBlinking(); // 先停止之前可能存在的闪烁
+    
+    // 保存当前背景色
+    originalBackgroundColor = body.style.backgroundColor || colorPicker.value;
+    
+    const linearValue = parseFloat(blinkFrequencySlider.value);
+    console.log('startBlinking - 滑块值:', linearValue);
+    
+    const frequency = linearToLog(linearValue);
+    console.log('startBlinking - 目标频率:', frequency, 'Hz');
+    
+    const dutyCycle = parseFloat(dutyCycleSlider.value);
+    
+    const period = 1000 / frequency; // 周期（毫秒）
+    const onTime = period * (dutyCycle / 100); // 亮的时间
+    const offTime = period - onTime; // 灭的时间
+    
+    // 对于非常快的频率，需要限制最小时间间隔
+    const minInterval = 5; // 最小5毫秒
+    
+    // 计算实际的亮灭时间，确保不低于最小间隔
+    const actualOnTime = Math.max(onTime, minInterval);
+    const actualOffTime = Math.max(offTime, minInterval);
+    
+    // 计算实际频率（考虑最小间隔限制）
+    const actualFrequency = 1000 / (actualOnTime + actualOffTime);
+    console.log(`目标频率: ${frequency.toFixed(2)} Hz, 实际频率: ${actualFrequency.toFixed(2)} Hz (受最小间隔限制)`);
+    
+    let isOn = true;
+    
+    // 使用单一interval方法确保高频闪烁稳定性
+    let intervalTime = actualOnTime;
+    
+    blinkInterval = setInterval(() => {
+        if (isOn) {
+            body.style.backgroundColor = originalBackgroundColor; // 亮
+            intervalTime = actualOffTime; // 下次使用灭的时间
+        } else {
+            body.style.backgroundColor = '#000000'; // 灭
+            intervalTime = actualOnTime; // 下次使用亮的时间
+        }
+        isOn = !isOn;
+        
+        // 动态调整interval时间以确保准确的闪烁
+        if (blinkInterval) {
+            clearInterval(blinkInterval);
+            blinkInterval = setInterval(arguments.callee, intervalTime);
+        }
+    }, intervalTime);
+    
+    // 更新按钮文本
+    blinkToggleBtn.innerHTML = '';
+    const icon = document.createElement('span');
+    icon.className = 'icon';
+    icon.textContent = '🔴';
+    blinkToggleBtn.appendChild(icon);
+    const textSpan = document.createElement('span');
+    textSpan.textContent = ' ' + translations[currentLanguage].blinkToggle.replace('启用', '禁用').replace('Enable', 'Disable');
+    blinkToggleBtn.appendChild(textSpan);
+}
+    
+    // 停止闪烁
+    function stopBlinking() {
+        isBlinking = false;
+        
+        if (blinkInterval) {
+            clearInterval(blinkInterval);
+            blinkInterval = null;
+        }
+        
+        // 恢复原始背景色
+        body.style.backgroundColor = originalBackgroundColor;
+        colorPicker.value = originalBackgroundColor;
+        
+        // 更新按钮文本
+        blinkToggleBtn.innerHTML = '';
+        const icon = document.createElement('span');
+        icon.className = 'icon';
+        icon.textContent = '✨';
+        blinkToggleBtn.appendChild(icon);
+        const textSpan = document.createElement('span');
+        textSpan.textContent = ' ' + translations[currentLanguage].blinkToggle;
+        blinkToggleBtn.appendChild(textSpan);
+    }
+    
+    // 重新开始闪烁（参数变化时）
+    function restartBlinking() {
+        startBlinking();
+    }
+    
     // 初始化显示/隐藏按钮位置
     updateShowPanelBtnPosition();
     
     // 初始化快速色盘
     initQuickColors();
+    
+    // 根据浏览器语言设置初始语言
+    currentLanguage = getUserPreferredLanguage();
+    changeLanguage(currentLanguage);
+    
+    // 初始化频率滑块到5Hz
+    initFrequencySlider(5);
+    
+    // 初始化滑块显示值
+    updateSliderDisplay();
+    
+    // 添加快速测试函数，验证最大频率显示
+    function testMaxFrequencyDisplay() {
+        console.log('\n=== 测试最大频率显示 ===');
+        // 临时设置滑块到最大值
+        blinkFrequencySlider.value = 100;
+        // 立即更新显示
+        updateSliderDisplay();
+        // 500ms后恢复正常值，以便用户能看到最大值显示
+        setTimeout(() => {
+            initFrequencySlider(5);
+            updateSliderDisplay();
+        }, 500);
+    }
+    
+    // 页面加载后短暂显示最大频率
+    setTimeout(testMaxFrequencyDisplay, 1000);
+    
+    // 添加验证函数测试频率范围
+    function verifyFrequencyRange() {
+        console.log('=== 频率范围验证 ===');
+        
+        // 测试最小值
+        const minSliderValue = 0;
+        const minFreq = linearToLog(minSliderValue);
+        console.log('滑块值0对应的频率:', minFreq, 'Hz');
+        
+        // 测试中间值
+        const midSliderValue = 50;
+        const midFreq = linearToLog(midSliderValue);
+        console.log('滑块值50对应的频率:', midFreq, 'Hz');
+        
+        // 测试最大值
+        const maxSliderValue = 100;
+        const maxFreq = linearToLog(maxSliderValue);
+        console.log('滑块值100对应的频率:', maxFreq, 'Hz');
+        
+        // 验证线性到对数的转换函数
+        console.log('\n=== 转换函数验证 ===');
+        for (let i = 0; i <= 100; i += 20) {
+            const freq = linearToLog(i);
+            console.log(`滑块值${i}对应的频率: ${freq.toFixed(2)} Hz`);
+        }
+    }
+    
+    // 立即运行验证函数
+    verifyFrequencyRange();
+    
+    // 恢复初始值（如果验证过程中修改了）
+    initFrequencySlider(5);
+    updateSliderDisplay();
+    
+    // 更新频率滑块的视觉提示
+    updateFrequencySliderVisual();
     
     // 颜色选择处理
     colorPicker.addEventListener('input', (e) => {
@@ -58,6 +415,86 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateShowPanelBtnPosition();
             }
         });
+    });
+    
+    // 语言下拉框切换
+    languageSelect.addEventListener('change', () => {
+        const lang = languageSelect.value;
+        changeLanguage(lang);
+        // 更新滑块显示值
+        updateSliderDisplay();
+    });
+    
+    // 闪烁开关切换
+    blinkToggleBtn.addEventListener('click', () => {
+        toggleBlinking();
+    });
+    
+    // 频率滑块变化 - 使用对数映射
+    blinkFrequencySlider.addEventListener('input', () => {
+        // 确保先更新显示，再更新视觉提示
+        updateSliderDisplay();
+        
+        // 添加额外的直接更新，确保显示正确的值
+        const linearValue = parseFloat(blinkFrequencySlider.value);
+        const actualFreq = linearToLog(linearValue);
+        let directDisplay;
+        if (actualFreq < 1) {
+            directDisplay = actualFreq.toFixed(2);
+        } else if (actualFreq < 10) {
+            directDisplay = actualFreq.toFixed(1);
+        } else if (actualFreq < 100) {
+            directDisplay = Math.round(actualFreq);
+        } else {
+            directDisplay = actualFreq.toFixed(1);
+        }
+        
+        // 直接设置显示元素，确保显示正确的转换后频率
+        frequencyValueDisplay.textContent = `${directDisplay} Hz`;
+        console.log('滑块事件处理 - 直接更新显示:', directDisplay, 'Hz');
+        
+        updateFrequencySliderVisual();
+        if (isBlinking) {
+            restartBlinking();
+        }
+    });
+    
+    // 为频率滑块添加视觉提示
+    function updateFrequencySliderVisual() {
+        // 只设置title属性，不干扰其他显示
+        const linearValue = parseFloat(blinkFrequencySlider.value);
+        const actualFreq = linearToLog(linearValue);
+        
+        // 设置滑块的title属性，鼠标悬停时显示实际频率
+        blinkFrequencySlider.title = `当前频率: ${actualFreq.toFixed(2)} Hz`;
+        
+        console.log('updateFrequencySliderVisual - 滑块值:', linearValue, '频率:', actualFreq.toFixed(2), 'Hz');
+        console.log('frequencyValueDisplay元素:', frequencyValueDisplay);
+        console.log('frequencyValueDisplay当前内容:', frequencyValueDisplay.textContent);
+    }
+    
+
+    
+    // 占空比滑块变化
+    dutyCycleSlider.addEventListener('input', () => {
+        updateSliderDisplay();
+        if (isBlinking) {
+            restartBlinking();
+        }
+    });
+    
+    // 颜色变化时，如果正在闪烁，更新原始颜色
+    colorPicker.addEventListener('change', () => {
+        if (!isBlinking) {
+            originalBackgroundColor = body.style.backgroundColor || colorPicker.value;
+        }
+    });
+    
+    // 快速颜色选择时，如果正在闪烁，更新原始颜色
+    quickColorsGrid.addEventListener('click', (e) => {
+        if (e.target.classList.contains('color-swatch') && !isBlinking) {
+            originalBackgroundColor = e.target.dataset.color;
+        }
     });
     
     // 切换控制栏显示/隐藏
@@ -94,8 +531,12 @@ document.addEventListener('DOMContentLoaded', () => {
         controlPanel.classList.remove('hidden');
         showPanelBtn.classList.add('hidden');
         toggleIcon.textContent = '👁️';
-        togglePanelBtn.textContent = ' 隐藏控制栏';
-        togglePanelBtn.prepend(toggleIcon);
+        // 使用多语言文本
+        togglePanelBtn.innerHTML = '';
+        togglePanelBtn.appendChild(toggleIcon);
+        const textSpan = document.createElement('span');
+        textSpan.textContent = ' ' + translations[currentLanguage].hidePanel;
+        togglePanelBtn.appendChild(textSpan);
         isPanelHidden = false;
     }
     
@@ -104,8 +545,12 @@ document.addEventListener('DOMContentLoaded', () => {
         controlPanel.classList.add('hidden');
         showPanelBtn.classList.remove('hidden');
         toggleIcon.textContent = '👁️‍🗨️';
-        togglePanelBtn.textContent = ' 显示控制栏';
-        togglePanelBtn.prepend(toggleIcon);
+        // 使用多语言文本
+        togglePanelBtn.innerHTML = '';
+        togglePanelBtn.appendChild(toggleIcon);
+        const textSpan = document.createElement('span');
+        textSpan.textContent = ' ' + translations[currentLanguage].showPanel;
+        togglePanelBtn.appendChild(textSpan);
         isPanelHidden = true;
     }
     
@@ -354,4 +799,102 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // 初始化：根据默认背景色设置主题
     updateControlPanelTheme(colorPicker.value);
+    
+    // 更新滑块显示值
+    function updateSliderDisplay() {
+        frequencyValueDisplay.textContent = `${blinkFrequencySlider.value} Hz`;
+        dutyValueDisplay.textContent = `${dutyCycleSlider.value}%`;
+    }
+    
+    // 切换闪烁状态
+    function toggleBlinking() {
+        if (isBlinking) {
+            stopBlinking();
+        } else {
+            startBlinking();
+        }
+    }
+    
+    // 开始闪烁
+    function startBlinking() {
+        // 保存当前背景色
+        originalBackgroundColor = body.style.backgroundColor || colorPicker.value;
+        isBlinking = true;
+        
+        // 更新按钮文本
+        blinkToggleBtn.innerHTML = '';
+        const icon = document.createElement('span');
+        icon.className = 'icon';
+        icon.textContent = '🔴';
+        blinkToggleBtn.appendChild(icon);
+        const textSpan = document.createElement('span');
+        textSpan.textContent = ' ' + translations[currentLanguage].blinkToggle.replace('启用', '禁用').replace('Enable', 'Disable');
+        blinkToggleBtn.appendChild(textSpan);
+        
+        // 开始闪烁
+        startBlinkInterval();
+    }
+    
+    // 停止闪烁
+    function stopBlinking() {
+        isBlinking = false;
+        
+        // 清除闪烁间隔
+        if (blinkInterval) {
+            clearInterval(blinkInterval);
+            blinkInterval = null;
+        }
+        
+        // 恢复原始背景色
+        body.style.backgroundColor = originalBackgroundColor;
+        colorPicker.value = originalBackgroundColor;
+        
+        // 更新按钮文本
+        blinkToggleBtn.innerHTML = '';
+        const icon = document.createElement('span');
+        icon.className = 'icon';
+        icon.textContent = '✨';
+        blinkToggleBtn.appendChild(icon);
+        const textSpan = document.createElement('span');
+        textSpan.textContent = ' ' + translations[currentLanguage].blinkToggle;
+        blinkToggleBtn.appendChild(textSpan);
+    }
+    
+    // 重启闪烁
+    function restartBlinking() {
+        if (blinkInterval) {
+            clearInterval(blinkInterval);
+            blinkInterval = null;
+        }
+        startBlinkInterval();
+    }
+    
+    // 开始闪烁间隔
+    function startBlinkInterval() {
+        const frequency = parseFloat(blinkFrequencySlider.value); // Hz
+        const dutyCycle = parseInt(dutyCycleSlider.value); // 百分比
+        
+        // 计算周期时间（毫秒）
+        const period = 1000 / frequency;
+        // 计算点亮时间和熄灭时间
+        const onTime = (period * dutyCycle) / 100;
+        const offTime = period - onTime;
+        
+        let isOn = true;
+        
+        // 设置闪烁
+        blinkInterval = setInterval(() => {
+            if (isOn) {
+                // 点亮：显示原始颜色
+                body.style.backgroundColor = originalBackgroundColor;
+            } else {
+                // 熄灭：显示黑色
+                body.style.backgroundColor = '#000000';
+            }
+            isOn = !isOn;
+        }, isOn ? onTime : offTime);
+        
+        // 立即执行一次以开始闪烁
+        body.style.backgroundColor = originalBackgroundColor;
+    }
 });

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>屏幕手电筒</title>
+    <title data-i18n="title">屏幕手电筒</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
             <div class="color-controls">
                 <div class="control-section color-picker-section">
                     <button id="color-picker-btn" class="control-btn">
-                        <span class="icon">🎨</span> 取色
+                        <span class="icon">🎨</span> <span data-i18n="colorPicker">取色</span>
                     </button>
                     <input type="color" id="color-picker" class="color-input" value="#ffffff">
                 </div>
@@ -24,20 +24,50 @@
             </div>
             
             <div class="control-section">
-                <span class="control-label">停靠位置:</span>
+                <span class="control-label" data-i18n="position">停靠位置:</span>
                 <div class="position-buttons">
-                    <button data-position="top" class="position-btn">上</button>
-                    <button data-position="right" class="position-btn active">右</button>
-                    <button data-position="bottom" class="position-btn">下</button>
-                    <button data-position="left" class="position-btn">左</button>
+                    <button data-position="top" class="position-btn" data-i18n="top">上</button>
+                    <button data-position="right" class="position-btn active" data-i18n="right">右</button>
+                    <button data-position="bottom" class="position-btn" data-i18n="bottom">下</button>
+                    <button data-position="left" class="position-btn" data-i18n="left">左</button>
+                </div>
+            </div>
+            
+            <!-- 语言选择区域 -->
+            <div class="language-section">
+                <label for="language-select"><span class="icon">🌍</span> <span data-i18n="language">语言</span>:</label>
+                <select id="language-select" class="language-select">
+                    <option value="zh">中文</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            
+            <!-- 闪烁控制区域 -->
+            <div class="blink-section">
+                <button id="blink-toggle" class="blink-toggle-btn">
+                    <span class="icon">✨</span>
+                    <span data-i18n="blinkToggle">启用闪烁</span>
+                </button>
+                
+                <div class="slider-container">
+                    <label for="blink-frequency" data-i18n="blinkFrequency">频率:</label>
+                    <input type="range" id="blink-frequency" min="0" max="100" step="0.1" value="100" data-log-min="0.1" data-log-max="300">
+                    <span id="frequency-value" class="slider-value">5 Hz</span>
+                </div>
+                
+                <div class="slider-container">
+                    <label for="duty-cycle" data-i18n="dutyCycle">占空比:</label>
+                    <input type="range" id="duty-cycle" min="10" max="90" step="5" value="50">
+                    <span id="duty-value" class="slider-value">50%</span>
                 </div>
             </div>
             
             <div class="control-section">
-                <button id="toggle-panel" class="control-btn">
-                    <span id="toggle-icon" class="icon">👁️</span> 隐藏控制栏
-                </button>
-            </div>
+                 <button id="toggle-panel" class="control-btn">
+                     <span id="toggle-icon" class="icon">👁️</span>
+                     <span data-i18n="hidePanel">隐藏控制栏</span>
+                 </button>
+              </div>
         </div>
     </div>
     
