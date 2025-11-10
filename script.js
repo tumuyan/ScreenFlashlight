@@ -387,6 +387,12 @@ document.addEventListener('DOMContentLoaded', () => {
     updateFrequencySliderVisual();
     
     // 颜色选择处理
+    // 添加颜色hex显示更新
+    const colorHexDisplay = document.getElementById('color-hex-display');
+    
+    // 初始化颜色hex显示
+    colorHexDisplay.textContent = colorPicker.value.toUpperCase();
+    
     colorPicker.addEventListener('input', (e) => {
         const color = e.target.value;
         body.style.backgroundColor = color;
@@ -394,12 +400,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // 更新hex显示
         colorHexDisplay.textContent = color.toUpperCase();
     });
-    
-    // 添加颜色hex显示更新
-    const colorHexDisplay = document.getElementById('color-hex-display');
-    
-    // 初始化颜色hex显示
-    colorHexDisplay.textContent = colorPicker.value.toUpperCase();
     
     // 控制栏位置切换
     positionBtns.forEach(btn => {
