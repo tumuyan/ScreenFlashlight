@@ -10,12 +10,21 @@
     <div id="control-panel" class="control-panel right">
         <div class="control-content">
             <div class="color-controls">
+                <div class="top-controls">
                 <div class="control-section color-picker-section">
                     <button id="color-picker-btn" class="control-btn">
                         <span class="icon">🎨</span> <span data-i18n="colorPicker">取色</span>
                     </button>
                     <input type="color" id="color-picker" class="color-input" value="#ffffff">
                 </div>
+                
+                <div class="control-section">
+                    <button id="toggle-panel" class="control-btn">
+                        <span id="toggle-icon" class="icon">👁️</span>
+                        <span data-i18n="hidePanel">隐藏控制栏</span>
+                    </button>
+                </div>
+            </div>
                 <div class="quick-colors-container">
                     <div class="quick-colors-grid" id="quick-colors-grid">
                         <!-- 色盘颜色将通过JavaScript动态生成 -->
@@ -23,23 +32,22 @@
                 </div>
             </div>
             
-            <div class="control-section">
-                <span class="control-label" data-i18n="position">停靠位置:</span>
+            <!-- 位置控制和语言选择合并到同一行 -->
+            <div class="control-section combined-controls">
                 <div class="position-buttons">
-                    <button data-position="top" class="position-btn" data-i18n="top">上</button>
-                    <button data-position="right" class="position-btn active" data-i18n="right">右</button>
-                    <button data-position="bottom" class="position-btn" data-i18n="bottom">下</button>
-                    <button data-position="left" class="position-btn" data-i18n="left">左</button>
+                    <button data-position="top" class="position-btn" data-i18n="top">↑</button>
+                    <button data-position="right" class="position-btn active" data-i18n="right">→</button>
+                    <button data-position="bottom" class="position-btn" data-i18n="bottom">↓</button>
+                    <button data-position="left" class="position-btn" data-i18n="left">←</button>
                 </div>
-            </div>
-            
-            <!-- 语言选择区域 -->
-            <div class="language-section">
-                <label for="language-select"><span class="icon">🌍</span> <span data-i18n="language">语言</span>:</label>
-                <select id="language-select" class="language-select">
-                    <option value="zh">中文</option>
-                    <option value="en">English</option>
-                </select>
+                
+                <div class="language-section">
+                    <label for="language-select"><span class="icon">🌍</span> </label>
+                    <select id="language-select" class="language-select">
+                        <option value="zh">中</option>
+                        <option value="en">EN</option>
+                    </select>
+                </div>
             </div>
             
             <!-- 闪烁控制区域 -->
@@ -49,25 +57,26 @@
                     <span data-i18n="blinkToggle">启用闪烁</span>
                 </button>
                 
-                <div class="slider-container">
-                    <label for="blink-frequency" data-i18n="blinkFrequency">频率:</label>
-                    <input type="range" id="blink-frequency" min="0" max="100" step="0.1" value="100" data-log-min="0.1" data-log-max="300">
-                    <span id="frequency-value" class="slider-value">5 Hz</span>
-                </div>
-                
-                <div class="slider-container">
-                    <label for="duty-cycle" data-i18n="dutyCycle">占空比:</label>
-                    <input type="range" id="duty-cycle" min="10" max="90" step="5" value="50">
-                    <span id="duty-value" class="slider-value">50%</span>
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-label-value">
+                            <label for="blink-frequency" data-i18n="blinkFrequency">频率:</label>
+                            <span id="frequency-value" class="slider-value">5 Hz</span>
+                        </div>
+                        <input type="range" id="blink-frequency" class="slider" min="0" max="100" step="0.1" value="100" data-log-min="0.1" data-log-max="300">
+                    </div>
+                    
+                    <div class="slider-item">
+                        <div class="slider-label-value">
+                            <label for="duty-cycle" data-i18n="dutyCycle">占空比:</label>
+                            <span id="duty-value" class="slider-value">50%</span>
+                        </div>
+                        <input type="range" id="duty-cycle" class="slider" min="10" max="90" step="5" value="50">
+                    </div>
                 </div>
             </div>
             
-            <div class="control-section">
-                 <button id="toggle-panel" class="control-btn">
-                     <span id="toggle-icon" class="icon">👁️</span>
-                     <span data-i18n="hidePanel">隐藏控制栏</span>
-                 </button>
-              </div>
+            <!-- toggle-panel已移至顶部与取色按钮并排显示 -->
         </div>
     </div>
     

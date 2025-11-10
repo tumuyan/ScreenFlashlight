@@ -191,17 +191,17 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const dutyCycle = dutyCycleSlider.value;
         
-        // 优化频率显示逻辑，确保高频显示准确
+        // 根据需求修改频率显示逻辑：1-300范围取整数，小于1取小数
         let freqDisplay;
         if (logFrequency < 1) {
-            freqDisplay = logFrequency.toFixed(2); // 小于1Hz显示两位小数
-        } else if (logFrequency < 10) {
-            freqDisplay = logFrequency.toFixed(1); // 1-10Hz显示一位小数
-        } else if (logFrequency < 100) {
-            freqDisplay = Math.round(logFrequency); // 10-100Hz取整
+            // 小于1Hz时保留两位小数
+            freqDisplay = logFrequency.toFixed(2);
+        } else if (logFrequency <= 300) {
+            // 1-300Hz范围取整数
+            freqDisplay = Math.round(logFrequency);
         } else {
-            // 大于等于100Hz时，显示一位小数，确保300Hz准确显示
-            freqDisplay = logFrequency.toFixed(1);
+            // 大于300Hz的情况（理论上不会出现）
+            freqDisplay = Math.round(logFrequency);
         }
         
         // 直接设置显示元素的文本内容
@@ -439,14 +439,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const linearValue = parseFloat(blinkFrequencySlider.value);
         const actualFreq = linearToLog(linearValue);
         let directDisplay;
+        // 与updateSliderDisplay保持一致的格式化规则：1-300范围取整数，小于1取小数
         if (actualFreq < 1) {
-            directDisplay = actualFreq.toFixed(2);
-        } else if (actualFreq < 10) {
-            directDisplay = actualFreq.toFixed(1);
-        } else if (actualFreq < 100) {
-            directDisplay = Math.round(actualFreq);
+            directDisplay = actualFreq.toFixed(2); // 小于1Hz保留两位小数
+        } else if (actualFreq <= 300) {
+            directDisplay = Math.round(actualFreq); // 1-300Hz取整数
         } else {
-            directDisplay = actualFreq.toFixed(1);
+            directDisplay = Math.round(actualFreq); // 大于300Hz也取整数
         }
         
         // 直接设置显示元素，确保显示正确的转换后频率
@@ -465,8 +464,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const linearValue = parseFloat(blinkFrequencySlider.value);
         const actualFreq = linearToLog(linearValue);
         
-        // 设置滑块的title属性，鼠标悬停时显示实际频率
-        blinkFrequencySlider.title = `当前频率: ${actualFreq.toFixed(2)} Hz`;
+        // 设置滑块的title属性，鼠标悬停时显示实际频率，保持格式化一致性
+        let titleFreqDisplay;
+        if (actualFreq < 1) {
+            titleFreqDisplay = actualFreq.toFixed(2); // 小于1Hz保留两位小数
+        } else {
+            titleFreqDisplay = Math.round(actualFreq); // 1Hz及以上取整数
+        }
+        blinkFrequencySlider.title = `当前频率: ${titleFreqDisplay} Hz`;
         
         console.log('updateFrequencySliderVisual - 滑块值:', linearValue, '频率:', actualFreq.toFixed(2), 'Hz');
         console.log('frequencyValueDisplay元素:', frequencyValueDisplay);

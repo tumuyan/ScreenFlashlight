@@ -77,11 +77,31 @@ body {
     pointer-events: none;
 }
 
-/* 控制面板部分 */
+/* 控制区域 */
 .control-section {
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+/* 组合控制区域（位置和语言） */
+.combined-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+/* 位置按钮调整 */
+.position-buttons .position-btn {
+    padding: 6px 10px;
+    font-size: 16px;
+    min-width: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* 控制按钮 */
@@ -164,7 +184,7 @@ body {
 
 /* 语言选择器 */
 .language-select {
-    padding: 8px 12px;
+    padding: 8px 10px;
     border: 1px solid #dee2e6;
     border-radius: 8px;
     background-color: #f8f9fa;
@@ -173,7 +193,8 @@ body {
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
-    min-width: 120px;
+    min-width: 50px;
+    text-align: center;
 }
 
 .language-select:hover {
@@ -196,9 +217,10 @@ body.dark-bg .language-select {
 
 /* 闪烁控制区域样式 */
 .blink-section {
-    margin-top: 20px;
-    padding-top: 20px;
+    /* margin-top: 16px;
+    padding-top: 16px; */
     border-top: 1px solid #eee;
+    width: 100%;
 }
 
 /* 闪烁开关按钮样式 */
@@ -237,7 +259,38 @@ body.dark-bg .language-select {
     font-size: 16px;
 }
 
-/* 滑块容器样式 */
+/* 滑块组容器 */
+.slider-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+/* 单个滑块项 */
+.slider-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* 标签和值在同一行 */
+.slider-label-value {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.slider-label-value label {
+    font-size: 13px;
+    color: #333;
+    font-weight: 500;
+}
+
+/* 兼容旧样式 */
 .slider-container {
     margin-top: 15px;
     display: flex;
@@ -349,7 +402,8 @@ body.dark-bg .blink-toggle-btn:hover {
     background: linear-gradient(135deg, #4cae4c, #449d44);
 }
 
-body.dark-bg .slider-container label {
+body.dark-bg .slider-container label,
+body.dark-bg .slider-label-value label {
     color: #ccc;
 }
 
@@ -395,10 +449,6 @@ body.dark-bg .language-select:focus {
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
 }
 
-/* 闪烁控制样式 */
-.blink-section {
-    margin-bottom: 16px;
-}
 
 /* 滑块容器 */
 .slider-container {
@@ -644,11 +694,28 @@ body.dark-bg .show-panel-btn {
     outline-offset: 2px;
 }
 
+/* 顶部控件组 - 取色和隐藏控制栏按钮并排 */
+.top-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+/* 在左右两侧控制栏中调整top-controls布局 */
+.control-panel.right .top-controls,
+.control-panel.left .top-controls {
+    justify-content: center;
+}
+
 /* 颜色控制区域 */
 .color-controls {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    /* gap: 12px; */
     align-items: center;
     width: 100%;
 }
@@ -733,6 +800,71 @@ body.dark-bg .color-swatch:hover {
 .control-panel.right .quick-colors-grid,
 .control-panel.left .quick-colors-grid {
     grid-template-columns: repeat(6, 1fr);
+}
+
+/* 优化blink-section布局 */
+.blink-section {
+    width: 100%;
+}
+
+/* 当屏幕较宽且控制栏在底部和顶部时，blink-toggle和slider并排显示 */
+@media (min-width: 768px) {
+    .control-panel.top .blink-section,
+    .control-panel.bottom .blink-section {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    
+    .control-panel.top .blink-toggle-btn,
+    .control-panel.bottom .blink-toggle-btn {
+        width: auto;
+        min-width: 140px;
+    }
+    
+    .control-panel.top .slider-group,
+    .control-panel.bottom .slider-group {
+        display: flex;
+        flex-direction: row;
+        gap: 16px;
+        width: auto;
+        max-width: none;
+    }
+    
+    .control-panel.top .slider-item,
+    .control-panel.bottom .slider-item {
+        min-width: 150px;
+    }
+}
+
+/* 控制栏在左右侧或屏幕较窄时，保持竖排布局 */
+.control-panel.right .blink-section,
+.control-panel.left .blink-section,
+@media (max-width: 767px) {
+    .control-panel.top .blink-section,
+    .control-panel.bottom .blink-section {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    
+    .control-panel.top .blink-toggle-btn,
+    .control-panel.bottom .blink-toggle-btn {
+        width: 100%;
+    }
+    
+    .control-panel.top .slider-group,
+    .control-panel.bottom .slider-group {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+    }
 }
 
 /* 确保颜色控制区域在不同方向都能良好显示 */
