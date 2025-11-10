@@ -146,6 +146,26 @@ body {
     transition: all 0.2s ease;
 }
 
+.color-hex-display {
+    display: inline-block;
+    padding: 5px 10px;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #333;
+    border-radius: 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 8px;
+    min-width: 70px;
+    text-align: center;
+}
+
+/* 深色背景下的样式 */
+body.dark-bg .color-hex-display {
+    background-color: rgba(50, 50, 50, 0.9);
+    color: #fff;
+}
+
 .color-input:hover {
     border-color: #adb5bd;
     transform: scale(1.05);

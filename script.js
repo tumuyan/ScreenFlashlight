@@ -391,12 +391,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const color = e.target.value;
         body.style.backgroundColor = color;
         updateControlPanelTheme(color);
+        // 更新hex显示
+        colorHexDisplay.textContent = color.toUpperCase();
     });
     
-    // 点击取色按钮直接触发颜色选择器
-    colorPickerBtn.addEventListener('click', () => {
-        colorPicker.click();
-    });
+    // 添加颜色hex显示更新
+    const colorHexDisplay = document.getElementById('color-hex-display');
+    
+    // 初始化颜色hex显示
+    colorHexDisplay.textContent = colorPicker.value.toUpperCase();
     
     // 控制栏位置切换
     positionBtns.forEach(btn => {
@@ -499,6 +502,10 @@ document.addEventListener('DOMContentLoaded', () => {
     quickColorsGrid.addEventListener('click', (e) => {
         if (e.target.classList.contains('color-swatch') && !isBlinking) {
             originalBackgroundColor = e.target.dataset.color;
+        }
+        // 更新hex显示
+        if (e.target.classList.contains('color-swatch')) {
+            colorHexDisplay.textContent = e.target.dataset.color.toUpperCase();
         }
     });
     
@@ -651,6 +658,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 body.style.backgroundColor = selectedColor;
                 colorPicker.value = selectedColor;
                 updateControlPanelTheme(selectedColor);
+                // 更新hex显示
+                colorHexDisplay.textContent = selectedColor.toUpperCase();
             });
             
             quickColorsGrid.appendChild(swatch);
